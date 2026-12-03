@@ -101,7 +101,7 @@ Run the seven checks in the plan's section 17.5, one at a time, as an examiner. 
 
 ## 7. Public repo rules
 - Commit with the GitHub noreply address.
-- No employer name. Nothing from the day job. No personal data. No Mac paths. No personal email; contact addresses go in environment variables.
+- No employer name. Nothing from the day job. No personal data. No job-search plans or dates (they stay in the vault's Plan.md). No Mac paths. No personal email; contact addresses go in environment variables.
 - Public, test or synthetic data only, with the licence noted in the README.
 - No finance, defence or sanctions projects.
 
