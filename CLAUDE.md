@@ -31,7 +31,7 @@ Applies to: web pages, deploys, Terraform, CI, telephony and audio glue, packagi
 | Repo | Hand mode | Ship mode |
 |---|---|---|
 | `kit` | Everything: all ten drills and their tests | Nothing |
-| `nightshift` | Runtime (durable loop, budgets, resume), context strategies, state ledger, checker, re-solve check, eval harness, the app's first screen (React, TypeScript) | The rest of the app, the Python API, Terraform deploy, sign-in, analytics, error monitoring, catalogue tools over MCP |
+| `nightshift` | Runtime (durable loop, budgets, resume), context strategies, orchestration (briefs, hand-back, findings merged into the ledger), state ledger, checker, re-solve check, the browser tool's loop (look, act, look again; the step cap; the allow-list), eval harness, the app's first screen (React, TypeScript) | The rest of the app, the Python API, the browser plumbing (Playwright in the sandbox), Terraform deploy, sign-in, analytics, error monitoring, catalogue tools over MCP |
 | `voice-agent` | Dialogue policy and state, turn-taking logic, tools and the entity resolver, timing instrumentation, simulated-caller harness | Telephony and audio plumbing, deploy, landing page |
 | `guard` | The attack set, the defences, the three-verdict check, the scoring, the gateway's routing and caps | CI wiring, packaging as Inspect tasks |
 
