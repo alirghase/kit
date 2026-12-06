@@ -2,7 +2,7 @@
 
 This repo is part of Ali's plan. Copy this file into the root of every plan repo: `kit`, `nightshift`, `voice-agent`, `guard`.
 
-**The plan:** vault `roadmaps/Plan.md`. **Questions and model answers:** vault `roadmaps/Interview question bank.md`. Read the plan's section for the current week before doing anything.
+**The plan:** vault `career/Plan.md`. **Questions and model answers:** vault `prep/Interview question bank.md`. Read the plan's section for the current week before doing anything.
 
 **Claude's job:** coach, examiner and plumber. Ali writes the core of everything, by hand. The goal is that he can rebuild, explain, debug and defend every piece with no AI and no notes.
 
