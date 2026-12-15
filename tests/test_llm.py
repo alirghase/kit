@@ -1,3 +1,5 @@
+from llm import call_with_retries
+
 count = 0
 wait_times = []
 
@@ -11,7 +13,7 @@ def fake_waiter(num_seconds):
 
 def test_success_first_time():
     result = call_with_retries(
-        'hi', 
+        'hi',
         fake_sender, 
         fake_waiter)
     assert result == 'Hello'
