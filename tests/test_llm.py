@@ -1,11 +1,10 @@
 from llm import call_with_retries
 
-count = 0
+requests_history = []
 wait_times = []
 
 def fake_sender(request):
-    global count
-    count += 1
+    requests_history.append(request)
     return [200, 'Hello']
 
 def fake_waiter(num_seconds):
@@ -17,5 +16,5 @@ def test_success_first_time():
         fake_sender, 
         fake_waiter)
     assert result == 'Hello'
-    assert count == 1
+    assert requests_history == ['hi']
     assert wait_times == []
