@@ -11,6 +11,8 @@ def fake_waiter(num_seconds):
     wait_times.append(num_seconds)
 
 def test_success_first_time():
+    requests_history.clear()
+    wait_times.clear()
     result = call_with_retries(
         'hi',
         fake_sender, 
