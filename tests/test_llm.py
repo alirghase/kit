@@ -1,6 +1,6 @@
 import pytest
 
-from llm import BadRequestError, call_with_retries
+from llm import PermanentError, RetryLimitError, call_with_retries
 
 requests_history = []
 wait_times = []
@@ -58,7 +58,7 @@ def test_overloaded_every_time():
     requests_history.clear()
     wait_times.clear()
 
-    with pytest.raises(RuntimeError):
+    with pytest.raises(RetryLimitError):
         call_with_retries(
             'hi', 
             fake_sender, 
@@ -74,7 +74,24 @@ def test_bad_request():
     requests_history.clear()
     wait_times.clear()
 
-    with pytest.raises(BadRequestError):
+    with pytest.raises(PermanentError):
+        call_with_retries(
+            'hi', 
+            fake_sender, 
+            fake_waiter
+        )
+    
+    assert requests_history == ['hi']
+    assert wait_times == []
+
+def test_auth_error():
+    scripted_responses.clear()
+    scripted_responses.append([401, 'No auth'])
+
+    requests_history.clear()
+    wait_times.clear()
+
+    with pytest.raises(PermanentError):
         call_with_retries(
             'hi', 
             fake_sender, 
