@@ -2,21 +2,47 @@ from llm import call_with_retries
 
 requests_history = []
 wait_times = []
+scripted_responses = [
+    [529, 'Overloaded'],
+    [200, 'Hello']
+]
 
 def fake_sender(request):
     requests_history.append(request)
-    return [200, 'Hello']
+    idx = len(requests_history) - 1
+    return scripted_responses[idx]
 
 def fake_waiter(num_seconds):
     wait_times.append(num_seconds)
 
 def test_success_first_time():
+    scripted_responses.clear()
+    scripted_responses.append([200, 'Hello'])
     requests_history.clear()
     wait_times.clear()
+   
     result = call_with_retries(
         'hi',
         fake_sender, 
         fake_waiter)
+    
     assert result == 'Hello'
     assert requests_history == ['hi']
     assert wait_times == []
+
+def test_overloaded_then_success():
+    scripted_responses.clear()
+    scripted_responses.append([529, 'Overloaded'])
+    scripted_responses.append([200, 'Hello'])
+    requests_history.clear()
+    wait_times.clear()
+
+    result = call_with_retries(
+        'hi',
+        fake_sender, 
+        fake_waiter
+    )
+    
+    assert result == 'Hello'
+    assert requests_history == ['hi', 'hi']
+    assert wait_times == [0.5]
