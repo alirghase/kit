@@ -1,6 +1,6 @@
 import pytest
 
-from llm import call_with_retries
+from llm import BadRequestError, call_with_retries
 
 requests_history = []
 wait_times = []
@@ -66,3 +66,20 @@ def test_overloaded_every_time():
         )
     assert requests_history == ['hi', 'hi', 'hi']
     assert wait_times == [0.5, 0.5]
+
+def test_bad_request():
+    scripted_responses.clear()
+    scripted_responses.append([400, 'Bad Request'])
+
+    requests_history.clear()
+    wait_times.clear()
+
+    with pytest.raises(BadRequestError):
+        call_with_retries(
+            'hi', 
+            fake_sender, 
+            fake_waiter
+        )
+    
+    assert requests_history == ['hi']
+    assert wait_times == []
