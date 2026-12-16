@@ -1,3 +1,5 @@
+import pytest
+
 from llm import call_with_retries
 
 requests_history = []
@@ -46,3 +48,21 @@ def test_overloaded_then_success():
     assert result == 'Hello'
     assert requests_history == ['hi', 'hi']
     assert wait_times == [0.5]
+
+def test_overloaded_every_time():
+    scripted_responses.clear()
+    scripted_responses.append([529, 'Overloaded'])
+    scripted_responses.append([529, 'Overloaded'])
+    scripted_responses.append([529, 'Overloaded'])
+
+    requests_history.clear()
+    wait_times.clear()
+
+    with pytest.raises(RuntimeError):
+        call_with_retries(
+            'hi', 
+            fake_sender, 
+            fake_waiter
+        )
+    assert requests_history == ['hi', 'hi', 'hi']
+    assert wait_times == [0.5, 0.5]
