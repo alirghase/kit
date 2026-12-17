@@ -14,14 +14,18 @@ def call_with_retries(request, sender, waiter):
     tries = 0
     response = sender(request)
     tries += 1
-    while response[0] != 200 and tries < MAX_TRIES:
 
-        if 400 <= response[0] <= 499 and response[0] != RATE_LIMITED:
+    if 400 <= response[0] <= 499 and response[0] != RATE_LIMITED:
             raise PermanentError('Permanent Error, give up retrying')
+
+    while response[0] != 200 and tries < MAX_TRIES:
 
         waiter(0.5)
         response = sender(request)
         tries += 1
+
+        if 400 <= response[0] <= 499 and response[0] != RATE_LIMITED:
+            raise PermanentError('Permanent Error, give up retrying')
 
     if response[0] != 200:
         raise RetryLimitError(f'gave up after {tries} tries, last status {response[0]}')

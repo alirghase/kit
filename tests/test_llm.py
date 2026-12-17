@@ -17,6 +17,7 @@ def fake_sender(request):
 def fake_waiter(num_seconds):
     wait_times.append(num_seconds)
 
+# Test 1: 200 --> returns 'Hello', 1 send, no waits
 def test_success_first_time():
     scripted_responses.clear()
     scripted_responses.append([200, 'Hello'])
@@ -32,6 +33,7 @@ def test_success_first_time():
     assert requests_history == ['hi']
     assert wait_times == []
 
+# Test 2: 529, 200 -> returns 'Hello', 2 sends, 1 wait
 def test_overloaded_then_success():
     scripted_responses.clear()
     scripted_responses.append([529, 'Overloaded'])
@@ -49,6 +51,7 @@ def test_overloaded_then_success():
     assert requests_history == ['hi', 'hi']
     assert wait_times == [0.5]
 
+# Test 3: 529, 529, 529 -> RetryLimitError, 3 sends, 2 waits
 def test_overloaded_every_time():
     scripted_responses.clear()
     scripted_responses.append([529, 'Overloaded'])
@@ -67,6 +70,7 @@ def test_overloaded_every_time():
     assert requests_history == ['hi', 'hi', 'hi']
     assert wait_times == [0.5, 0.5]
 
+# Test 4: 400 -> PermanentError, 1 send, no waits
 def test_bad_request():
     scripted_responses.clear()
     scripted_responses.append([400, 'Bad Request'])
@@ -84,6 +88,7 @@ def test_bad_request():
     assert requests_history == ['hi']
     assert wait_times == []
 
+# Test 5: 401 -> PermanentError, 1 send, no waits
 def test_auth_error():
     scripted_responses.clear()
     scripted_responses.append([401, 'No auth'])
@@ -100,3 +105,23 @@ def test_auth_error():
     
     assert requests_history == ['hi']
     assert wait_times == []
+
+# Test 6: 529, 529, 400 -> PermanentError, 3 sends, 2 waits
+def test_overloaded_then_bad_request():
+    scripted_responses.clear()
+    scripted_responses.append([529, 'Overloaded'])
+    scripted_responses.append([529, 'Overloaded'])
+    scripted_responses.append([400, 'Bad Request'])
+
+    requests_history.clear()
+    wait_times.clear()
+
+    with pytest.raises(PermanentError):
+        call_with_retries(
+            'hi', 
+            fake_sender, 
+            fake_waiter
+        )
+    
+    assert requests_history == ['hi', 'hi', 'hi']
+    assert wait_times == [0.5, 0.5] 
