@@ -125,3 +125,24 @@ def test_overloaded_then_bad_request():
     
     assert requests_history == ['hi', 'hi', 'hi']
     assert wait_times == [0.5, 1.0] 
+
+# Test 7: 429, 200 -> Permanent Error, with Retry-After, 2 send, 1 wait
+def test_rate_limited_then_success():
+    scripted_responses.clear()
+    scripted_responses.append([429, 'Rate Limit reached, Retry Later', {'retry-after': 5}])
+    scripted_responses.append([200, 'Hello', {}])
+
+    requests_history.clear()
+    wait_times.clear()
+
+    result = call_with_retries(
+            'hi', 
+            fake_sender, 
+            fake_waiter)
+    
+    assert result == 'Hello'
+    assert requests_history == ['hi', 'hi']
+    assert wait_times == [5]
+
+def test_rate_limited_wait_too_long():
+    pass
