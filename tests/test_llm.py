@@ -68,7 +68,7 @@ def test_overloaded_every_time():
             fake_waiter
         )
     assert requests_history == ['hi', 'hi', 'hi']
-    assert wait_times == [0.5, 0.5]
+    assert wait_times == [0.5, 1.0]
 
 # Test 4: 400 -> PermanentError, 1 send, no waits
 def test_bad_request():
@@ -124,4 +124,4 @@ def test_overloaded_then_bad_request():
         )
     
     assert requests_history == ['hi', 'hi', 'hi']
-    assert wait_times == [0.5, 0.5] 
+    assert wait_times == [0.5, 1.0] 

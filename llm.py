@@ -1,5 +1,6 @@
 MAX_TRIES = 3
 RATE_LIMITED = 429
+WAIT_TIME = 0.5
 
 class LLMError(Exception):
     pass
@@ -15,6 +16,7 @@ def is_permanent(status):
 
 def call_with_retries(request, sender, waiter):
     tries = 0
+    current_wait_time = WAIT_TIME
     response = sender(request)
     tries += 1
 
@@ -22,10 +24,11 @@ def call_with_retries(request, sender, waiter):
         raise PermanentError('Permanent Error, give up retrying') 
 
     while response[0] != 200 and tries < MAX_TRIES:
+        waiter(current_wait_time)
 
-        waiter(0.5)
         response = sender(request)
         tries += 1
+        current_wait_time *= 2
 
         if is_permanent(response[0]):
             raise PermanentError('Permanent Error, give up retrying') 
