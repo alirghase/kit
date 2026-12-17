@@ -10,13 +10,16 @@ class PermanentError(LLMError):
 class RetryLimitError(LLMError):
     pass
 
+def is_permanent(status):
+    return 400 <= status <= 499 and status != RATE_LIMITED
+
 def call_with_retries(request, sender, waiter):
     tries = 0
     response = sender(request)
     tries += 1
 
-    if 400 <= response[0] <= 499 and response[0] != RATE_LIMITED:
-            raise PermanentError('Permanent Error, give up retrying')
+    if is_permanent(response[0]):
+        raise PermanentError('Permanent Error, give up retrying') 
 
     while response[0] != 200 and tries < MAX_TRIES:
 
@@ -24,8 +27,8 @@ def call_with_retries(request, sender, waiter):
         response = sender(request)
         tries += 1
 
-        if 400 <= response[0] <= 499 and response[0] != RATE_LIMITED:
-            raise PermanentError('Permanent Error, give up retrying')
+        if is_permanent(response[0]):
+            raise PermanentError('Permanent Error, give up retrying') 
 
     if response[0] != 200:
         raise RetryLimitError(f'gave up after {tries} tries, last status {response[0]}')
