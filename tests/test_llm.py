@@ -183,3 +183,22 @@ def test_rate_limited_wait_too_long():
 
     assert requests_history == ['hi']
     assert wait_times == []
+
+# Test 10: 429, 200 -> Returns 'Hello', 2 sends, 1 wait
+def test_rate_limited_no_retry_after_then_success():
+    scripted_responses.clear()
+    scripted_responses.append([429, 'Rate Limit reached, Retry Later', {}])
+    scripted_responses.append([200, 'Hello', {}])
+
+    requests_history.clear()
+    wait_times.clear()
+
+    result = call_with_retries(
+        'hi', 
+        fake_sender, 
+        fake_waiter
+    )
+
+    assert result == 'Hello'
+    assert requests_history == ['hi', 'hi']
+    assert wait_times == [0.5]

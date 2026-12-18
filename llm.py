@@ -28,8 +28,9 @@ def call_with_retries(request, sender, waiter):
 
     while response[0] != 200 and tries < MAX_TRIES:
         
-        if response[0] == RATE_LIMITED:
-            retry_time = response[2]['retry-after']
+        if response[0] == RATE_LIMITED and response[2].get('retry-after') is not None:
+            retry_time = response[2]['retry-after']                 
+
             if retry_time > MAX_RETRY_AFTER:
                 raise RateLimitError(f'Rate Limit Error, retry wait was {retry_time} more than our {MAX_RETRY_AFTER} max wait time')
             waiter(retry_time)
@@ -48,4 +49,3 @@ def call_with_retries(request, sender, waiter):
         raise RetryLimitError(f'gave up after {tries} tries, last status {response[0]}')
     reply = response[1]
     return reply
-    
