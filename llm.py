@@ -26,7 +26,7 @@ def call_with_retries(request, sender, waiter):
 
     while response[0] != 200 and tries < MAX_TRIES:
         
-        if response[0] == 429:
+        if response[0] == RATE_LIMITED:
             retry_time = response[2]['retry-after']
             waiter(retry_time)
 
