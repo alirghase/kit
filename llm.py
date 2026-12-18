@@ -11,6 +11,8 @@ class PermanentError(LLMError):
 
 class RetryLimitError(LLMError):
     pass
+class RateLimitError(LLMError):
+    pass
 
 def is_permanent(status):
     return 400 <= status <= 499 and status != RATE_LIMITED
@@ -28,6 +30,8 @@ def call_with_retries(request, sender, waiter):
         
         if response[0] == RATE_LIMITED:
             retry_time = response[2]['retry-after']
+            if retry_time > MAX_RETRY_AFTER:
+                raise RateLimitError(f'Rate Limit Error, retry wait was {retry_time} more than our {MAX_RETRY_AFTER} max wait time')
             waiter(retry_time)
 
         else:

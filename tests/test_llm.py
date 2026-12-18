@@ -1,6 +1,6 @@
 import pytest
 
-from llm import PermanentError, RetryLimitError, call_with_retries
+from llm import PermanentError, RateLimitError, RetryLimitError, call_with_retries
 
 requests_history = []
 wait_times = []
@@ -166,6 +166,20 @@ def test_rate_limited_overloaded_then_success():
     assert requests_history == ['hi', 'hi', 'hi']
     assert wait_times == [5, 1.0]
 
-# Test 9: 
+# Test 9: 429 -> Permanent Error, 1 send, 0 waits
 def test_rate_limited_wait_too_long():
-    pass
+    scripted_responses.clear()
+    scripted_responses.append([429, 'Rate Limit reached, Retry Later', {'retry-after': 35}])
+    
+    requests_history.clear()
+    wait_times.clear()
+
+    with pytest.raises(RateLimitError):
+        call_with_retries(
+            'hi', 
+            fake_sender, 
+            fake_waiter
+        )
+
+    assert requests_history == ['hi']
+    assert wait_times == []
