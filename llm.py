@@ -3,7 +3,6 @@ MAX_RETRY_AFTER = 30
 RATE_LIMITED = 429
 WAIT_TIME = 0.5
 
-
 class LLMError(Exception):
     pass
 
@@ -28,9 +27,11 @@ def call_with_retries(request, sender, waiter):
     while response[0] != 200 and tries < MAX_TRIES:
         
         if response[0] == 429:
-            current_wait_time = response[2]['retry-after']
-        
-        waiter(current_wait_time)
+            retry_time = response[2]['retry-after']
+            waiter(retry_time)
+
+        else:
+            waiter(current_wait_time)
 
         response = sender(request)
         tries += 1

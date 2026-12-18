@@ -27,7 +27,8 @@ def test_success_first_time():
     result = call_with_retries(
         'hi',
         fake_sender, 
-        fake_waiter)
+        fake_waiter
+    )
     
     assert result == 'Hello'
     assert requests_history == ['hi']
@@ -126,7 +127,7 @@ def test_overloaded_then_bad_request():
     assert requests_history == ['hi', 'hi', 'hi']
     assert wait_times == [0.5, 1.0] 
 
-# Test 7: 429, 200 -> Permanent Error, with Retry-After, 2 send, 1 wait
+# Test 7: 429, 200 -> returns 'Hello', 2 send, 1 wait
 def test_rate_limited_then_success():
     scripted_responses.clear()
     scripted_responses.append([429, 'Rate Limit reached, Retry Later', {'retry-after': 5}])
@@ -136,13 +137,35 @@ def test_rate_limited_then_success():
     wait_times.clear()
 
     result = call_with_retries(
-            'hi', 
-            fake_sender, 
-            fake_waiter)
+        'hi', 
+        fake_sender, 
+        fake_waiter
+    )
     
     assert result == 'Hello'
     assert requests_history == ['hi', 'hi']
     assert wait_times == [5]
 
+# Test 8: 429, 529, 200 -> returns 'Hello', with 3 sends, 2 waits
+def test_rate_limited_overloaded_then_success():
+    scripted_responses.clear()
+    scripted_responses.append([429, 'Rate Limit reached, Retry Later', {'retry-after': 5}])
+    scripted_responses.append([529, 'Overloaded', {}])
+    scripted_responses.append([200, 'Hello', {}])
+    
+    requests_history.clear()
+    wait_times.clear()
+
+    result = call_with_retries(
+        'hi', 
+        fake_sender, 
+        fake_waiter
+    )
+
+    assert result == 'Hello'
+    assert requests_history == ['hi', 'hi', 'hi']
+    assert wait_times == [5, 1.0]
+
+# Test 9: 
 def test_rate_limited_wait_too_long():
     pass
